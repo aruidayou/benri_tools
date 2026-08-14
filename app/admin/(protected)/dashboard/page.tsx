@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/supabase/require-admin";
-import { listSoftware } from "@/lib/data";
+import { listSoftware, getTotalViews } from "@/lib/data";
 import { IconThumb } from "@/components/IconThumb";
 import { TagBadge } from "@/components/TagBadge";
 import { StatusToggleButton } from "@/components/StatusToggleButton";
+import { SiteStatsPanel } from "@/components/SiteStatsPanel";
 
 const TABS = [
   { key: "all", label: "すべて" },
@@ -24,11 +25,15 @@ export default async function DashboardPage({
   const draftCount = all.filter((s) => s.status === "draft").length;
   const publishedCount = all.filter((s) => s.status === "published").length;
 
+  const totalViews = await getTotalViews(supabase).catch(() => 0);
+
   const visible =
     activeTab === "all" ? all : all.filter((s) => s.status === activeTab);
 
   return (
     <div>
+      <SiteStatsPanel totalViews={totalViews} />
+
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-serif-jp text-xl font-bold text-sumi">ソフト一覧</h1>

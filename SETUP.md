@@ -33,6 +33,8 @@ Supabase ダッシュボード → **SQL Editor** で以下を順番に実行し
    - AI が調査した便利ソフト候補 19 件が `status = 'draft'`(下書き)として登録されます
    - 管理画面 (`/admin/dashboard`) で内容を確認し、アイコンを設定してから「公開」に切り替えてください
    - ダウンロードURLは調査時点のものです。公開前に必ずご自身でアクセスして正規サイトであることを確認してください
+3. 既に 1〜2 を実行済みの環境(本番など)では [`supabase/migration_002_site_stats.sql`](./supabase/migration_002_site_stats.sql) も追加で実行してください
+   - アクセス数カウンター用の `site_stats` テーブルと `increment_page_views()` 関数が追加されます(新規に `schema.sql` から実行する場合はこの内容も含まれているので不要です)
 
 ## 4. Google ログインを設定
 

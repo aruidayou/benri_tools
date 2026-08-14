@@ -60,3 +60,19 @@ export async function listSubmissions(
   if (error) throw error;
   return data ?? [];
 }
+
+export async function getTotalViews(supabase: SupabaseClient): Promise<number> {
+  const { data, error } = await supabase
+    .from("site_stats")
+    .select("total_views")
+    .eq("id", 1)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.total_views ?? 0;
+}
+
+// 公開ページの表示ごとに呼ぶ。migration未適用などで失敗しても
+// ページ表示自体は壊さないよう、呼び出し側で結果を無視してよい。
+export async function incrementPageViews(supabase: SupabaseClient) {
+  await supabase.rpc("increment_page_views");
+}

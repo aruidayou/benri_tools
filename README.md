@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 便利ツールは世界を変える！
 
-## Getting Started
+便利系フリーソフトをまとめて紹介する Next.js + Supabase 製サイト。制作: @arui
 
-First, run the development server:
+- 公開サイト(ログイン不要): ソフト一覧・検索・タグ絞り込み・詳細ページ・掲載リクエストフォーム
+- 管理ダッシュボード(`kubozhongyu@gmail.com` の Google ログインのみ): ソフトの登録・編集・公開管理、掲載リクエストの確認
+
+## セットアップ
+
+初回は [`SETUP.md`](./SETUP.md) を参照して Supabase プロジェクトと Google OAuth を設定してください。
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ディレクトリ構成
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+app/
+  (public)/            公開サイト(ヘッダー・フッターあり、ログイン不要)
+    page.tsx             トップ(検索・タグ絞り込み)
+    software/[id]/        ソフト詳細
+    request/               掲載リクエストフォーム
+  admin/
+    page.tsx             管理者ログイン画面
+    auth/callback/         Google OAuth コールバック
+    (protected)/          Google ログイン済み管理者のみアクセス可
+      dashboard/            ソフト一覧・公開管理
+      software/new, [id]/edit  ソフト登録・編集
+      submissions/           掲載リクエスト一覧
+components/             UIコンポーネント
+lib/
+  supabase/              Supabase クライアント(browser/server/proxy)
+  data.ts                 DB読み取りヘルパー
+  constants.ts, tags.ts, types.ts
+proxy.ts                /admin 配下のアクセス制御(Next.js 16 の旧 middleware.ts)
+supabase/
+  schema.sql              テーブル・RLSポリシー定義
+  seed.sql                 AI調査による初期データ(status=draft)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 技術スタック
 
-## Learn More
+Next.js 16 (App Router) / TypeScript / Tailwind CSS 4 / Supabase (Postgres, Auth, Storage)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+管理者判定はサービスロールキーを使わず、Google ログインした Supabase セッションの JWT に含まれる `email` を RLS ポリシーと `proxy.ts` / Server Action の両方で照合する方式です。

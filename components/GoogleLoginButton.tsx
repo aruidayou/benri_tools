@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function GoogleLoginButton() {
+export function GoogleLoginButton({
+  redirectTo = "/admin/auth/callback",
+}: {
+  redirectTo?: string;
+}) {
   const [pending, setPending] = useState(false);
 
   async function handleLogin() {
@@ -12,7 +16,7 @@ export function GoogleLoginButton() {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/admin/auth/callback`,
+        redirectTo: `${window.location.origin}${redirectTo}`,
       },
     });
   }

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
-import { listSoftware } from "@/lib/data";
+import { listSoftware, listRatingSummaries, listBookmarkedSoftwareIds } from "@/lib/data";
 import { SoftwareCard } from "@/components/SoftwareCard";
 import { FilterBar } from "@/components/FilterBar";
 import { SITE_NAME } from "@/lib/constants";
@@ -12,12 +12,23 @@ export default async function TopPage({
 }) {
   const { q, os, category } = await searchParams;
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const software = await listSoftware(supabase, {
     status: "published",
     q,
     os,
     category,
   });
+  const ratingSummaries = await listRatingSummaries(
+    supabase,
+    software.map((s) => s.id)
+  );
+  const bookmarkedIds = user
+    ? await listBookmarkedSoftwareIds(supabase, user.id)
+    : new Set<string>();
 
   const categoryOptions = Array.from(
     new Set(software.flatMap((s) => s.category_tags))
@@ -57,7 +68,13 @@ export default async function TopPage({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {software.map((s) => (
-            <SoftwareCard key={s.id} software={s} />
+            <SoftwareCard
+              key={s.id}
+              software={s}
+              ratingSummary={ratingSummaries.get(s.id)}
+              bookmarked={bookmarkedIds.has(s.id)}
+              canBookmark={!!user}
+            />
           ))}
         </div>
       )}

@@ -41,10 +41,15 @@ export async function submitRequest(
   }
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const { error } = await supabase.from("submissions").insert({
     app_name: appName,
     url: url || null,
     description,
+    user_id: user?.id ?? null,
   });
 
   if (error) {

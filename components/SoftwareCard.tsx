@@ -1,15 +1,32 @@
 import Link from "next/link";
 import { IconThumb } from "@/components/IconThumb";
 import { TagBadge } from "@/components/TagBadge";
-import type { Software } from "@/lib/types";
+import { BookmarkButton } from "@/components/BookmarkButton";
+import type { RatingSummary, Software } from "@/lib/types";
 
-export function SoftwareCard({ software }: { software: Software }) {
+export function SoftwareCard({
+  software,
+  ratingSummary,
+  bookmarked = false,
+  canBookmark = false,
+}: {
+  software: Software;
+  ratingSummary?: RatingSummary;
+  bookmarked?: boolean;
+  canBookmark?: boolean;
+}) {
   return (
     <Link
       href={`/software/${software.id}`}
-      className="card-ink stagger-item group flex flex-col gap-3 rounded-2xl border border-ai/10 bg-washi-deep p-5 hover:border-shu/40"
+      className="card-ink stagger-item group relative flex flex-col gap-3 rounded-2xl border border-ai/10 bg-washi-deep p-5 hover:border-shu/40"
     >
-      <div className="flex items-start gap-3">
+      <BookmarkButton
+        softwareId={software.id}
+        bookmarked={bookmarked}
+        canBookmark={canBookmark}
+        className="absolute right-4 top-4"
+      />
+      <div className="flex items-start gap-3 pr-8">
         <IconThumb iconUrl={software.icon_url} name={software.name} />
         <div className="min-w-0">
           <h3 className="truncate font-bold text-sumi group-hover:text-ai">
@@ -17,6 +34,12 @@ export function SoftwareCard({ software }: { software: Software }) {
           </h3>
           {software.author && (
             <p className="truncate text-xs text-sumi-soft/70">{software.author}</p>
+          )}
+          {ratingSummary && ratingSummary.rating_count > 0 && (
+            <p className="mt-0.5 text-xs text-kin">
+              ★ {ratingSummary.avg_rating.toFixed(1)}
+              <span className="text-sumi-soft/60"> ({ratingSummary.rating_count})</span>
+            </p>
           )}
         </div>
       </div>

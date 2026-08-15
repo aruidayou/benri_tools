@@ -1,8 +1,18 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_NAME } from "@/lib/constants";
+import { createClient } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/data";
+import { getRank } from "@/lib/rank";
+import { UserMenu } from "@/components/UserMenu";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const profile = user ? await getProfile(supabase, user.id) : null;
+
   return (
     <header className="relative border-b-4 border-shu bg-ai text-washi">
       <div className="pattern-seigaiha animate-wave-scroll absolute inset-x-0 bottom-0 h-2 opacity-80" />
@@ -29,6 +39,19 @@ export function SiteHeader() {
           >
             掲載をリクエスト
           </Link>
+          {user ? (
+            <UserMenu
+              displayName={profile?.display_name ?? "ユーザー"}
+              rank={getRank(profile?.approved_submission_count ?? 0)}
+            />
+          ) : (
+            <Link
+              href="/login"
+              className="btn-hanko rounded-full border border-washi/40 px-4 py-2 text-washi hover:bg-washi/10"
+            >
+              ログイン
+            </Link>
+          )}
         </nav>
       </div>
     </header>

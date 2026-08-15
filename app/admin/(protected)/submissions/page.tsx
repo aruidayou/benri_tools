@@ -1,6 +1,8 @@
 import { requireAdmin } from "@/lib/supabase/require-admin";
 import { listSubmissions } from "@/lib/data";
 import { setSubmissionStatus, convertToSoftware } from "./actions";
+import { RankBadge } from "@/components/RankBadge";
+import { getRank } from "@/lib/rank";
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "未対応",
@@ -56,9 +58,20 @@ export default async function SubmissionsPage() {
                   <p className="mt-2 whitespace-pre-wrap text-sm text-sumi-soft">
                     {sub.description}
                   </p>
-                  <p className="mt-2 text-xs text-sumi-soft/70">
-                    受付: {new Date(sub.created_at).toLocaleString("ja-JP")}
-                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-sumi-soft/70">
+                    <span>受付: {new Date(sub.created_at).toLocaleString("ja-JP")}</span>
+                    {sub.profiles ? (
+                      <span className="flex items-center gap-1.5">
+                        投稿者: {sub.profiles.display_name ?? "ユーザー"}
+                        <RankBadge
+                          rank={getRank(sub.profiles.approved_submission_count)}
+                          size="sm"
+                        />
+                      </span>
+                    ) : (
+                      <span>投稿者: 匿名</span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex shrink-0 flex-wrap gap-2">

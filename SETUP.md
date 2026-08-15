@@ -33,10 +33,12 @@ Supabase ダッシュボード → **SQL Editor** で以下を順番に実行し
    - AI が調査した便利ソフト候補 19 件が `status = 'draft'`(下書き)として登録されます
    - 管理画面 (`/admin/dashboard`) で内容を確認し、アイコンを設定してから「公開」に切り替えてください
    - ダウンロードURLは調査時点のものです。公開前に必ずご自身でアクセスして正規サイトであることを確認してください
-3. 既に 1〜2 を実行済みの環境(本番など)では [`supabase/migration_002_site_stats.sql`](./supabase/migration_002_site_stats.sql) も追加で実行してください
-   - アクセス数カウンター用の `site_stats` テーブルと `increment_page_views()` 関数が追加されます(新規に `schema.sql` から実行する場合はこの内容も含まれているので不要です)
+3. 既に 1〜2 を実行済みの環境(本番など)では [`supabase/migration_002_site_stats.sql`](./supabase/migration_002_site_stats.sql) と [`supabase/migration_003_user_features.sql`](./supabase/migration_003_user_features.sql) も追加で実行してください
+   - migration_002: アクセス数カウンター用の `site_stats` テーブルと `increment_page_views()` 関数が追加されます
+   - migration_003: 公開サイトのログイン(会員登録・評価・ブックマーク・コメント・ランク)用のテーブルが追加されます
+   - 新規に `schema.sql` から実行する場合はどちらの内容も含まれているので不要です
 
-## 4. Google ログインを設定
+## 4. Google ログインを設定(管理画面用)
 
 管理画面 (`/admin`) は Google ログインのみに対応しており、`kubozhongyu@gmail.com` 以外のアカウントでは弾かれます(`lib/constants.ts` の `ADMIN_EMAIL` と `supabase/schema.sql` のポリシーで二重にチェックしています)。
 
@@ -59,9 +61,33 @@ Supabase ダッシュボード → **SQL Editor** で以下を順番に実行し
 
 1. Supabase ダッシュボード → **Authentication → URL Configuration**
 2. **Site URL** に `http://localhost:3000` を設定(本番公開時は本番URLに変更)
-3. **Redirect URLs** に `http://localhost:3000/admin/auth/callback` を追加
+3. **Redirect URLs** に以下の2つを追加(どちらも必要です)
+   - `http://localhost:3000/admin/auth/callback`(管理画面ログイン用)
+   - `http://localhost:3000/auth/callback`(公開サイトの会員ログイン用)
 
-## 5. 依存パッケージのインストールと起動
+## 5. 公開サイトのログイン(会員登録)を設定
+
+公開サイトのログインは Google / メールアドレス / 電話番号 の3方式に対応しています。ログインすると評価・ブックマーク・コメント・掲載リクエストのランクが使えるようになります。
+
+### 5-1. Google
+
+手順4で設定した Google プロバイダがそのまま使えます(追加設定は不要です)。
+
+### 5-2. メールアドレス(OTPコード)
+
+1. Supabase ダッシュボード → **Authentication → Sign In / Providers → Email** が有効になっていることを確認(デフォルトで有効)
+2. **Authentication → Emails → Templates → Magic Link** を開き、本文に `{{ .Token }}` が含まれていることを確認してください(6桁のログインコードとして送信されます)。含まれていない場合は追記してください
+3. 開発中に無料枠のメール送信数上限に達した場合は、**Authentication → Sign In / Providers → SMTP** から独自の SMTP を設定してください
+
+### 5-3. 電話番号(SMS OTP)
+
+電話番号ログインには SMS 送信サービス(Twilio など)のアカウントが別途必要です。
+
+1. https://www.twilio.com/ 等でアカウントを作成し、Account SID / Auth Token / 送信元電話番号を取得
+2. Supabase ダッシュボード → **Authentication → Sign In / Providers → Phone** を開いて有効化し、取得した情報を入力して保存
+3. 電話番号ログインを使わない場合は、この手順はスキップしてかまいません(ログイン画面のメール/Googleログインは影響を受けません)
+
+## 6. 依存パッケージのインストールと起動
 
 ```bash
 npm install
@@ -70,12 +96,15 @@ npm run dev
 
 `http://localhost:3000` で公開サイトが、`http://localhost:3000/admin` で管理ログイン画面が表示されます。
 
-## 6. 動作確認のポイント
+## 7. 動作確認のポイント
 
 - 公開サイト(`/`, `/software/[id]`, `/request`): ログイン不要でアクセスできる
 - `/admin` に `kubozhongyu@gmail.com` の Google アカウントでログインできる
 - それ以外の Google アカウントでログインしようとすると「権限がありません」と表示されてログアウトされる
 - 管理画面でソフトを「公開」に切り替えると、公開サイトの一覧に表示される
+- `/login` から Google / メール / 電話番号でログインでき、ログイン後はソフト詳細ページで評価・ブックマーク・コメントができる
+- 掲載リクエストがログイン中に承諾されると `/mypage` のランクが上がる
+- 管理ダッシュボードの「登録アカウント数」が `/login` で新規登録するたびに増える
 
 ## 管理者メールアドレスを変更したい場合
 

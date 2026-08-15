@@ -23,4 +23,45 @@ export type Submission = {
   description: string;
   status: SubmissionStatus;
   created_at: string;
+  user_id: string | null;
+  profiles?: Pick<Profile, "display_name" | "approved_submission_count"> | null;
+};
+
+export type Profile = {
+  id: string;
+  display_name: string | null;
+  approved_submission_count: number;
+  created_at: string;
+};
+
+export type Rating = {
+  id: string;
+  software_id: string;
+  user_id: string;
+  rating: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RatingSummary = {
+  software_id: string;
+  avg_rating: number;
+  rating_count: number;
+};
+
+export type Bookmark = {
+  id: string;
+  software_id: string;
+  user_id: string;
+  created_at: string;
+};
+
+export type Comment = {
+  id: string;
+  software_id: string;
+  user_id: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+  profiles: Pick<Profile, "display_name" | "approved_submission_count"> | null;
 };

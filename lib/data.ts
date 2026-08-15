@@ -1,5 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Software, SoftwareStatus, Submission } from "@/lib/types";
+import type {
+  Comment,
+  Profile,
+  RatingSummary,
+  Software,
+  SoftwareStatus,
+  Submission,
+} from "@/lib/types";
 
 export type SoftwareFilters = {
   q?: string;
@@ -55,10 +62,10 @@ export async function listSubmissions(
 ): Promise<Submission[]> {
   const { data, error } = await supabase
     .from("submissions")
-    .select("*")
+    .select("*, profiles(display_name, approved_submission_count)")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []) as unknown as Submission[];
 }
 
 export async function getTotalViews(supabase: SupabaseClient): Promise<number> {
@@ -75,4 +82,94 @@ export async function getTotalViews(supabase: SupabaseClient): Promise<number> {
 // ページ表示自体は壊さないよう、呼び出し側で結果を無視してよい。
 export async function incrementPageViews(supabase: SupabaseClient) {
   await supabase.rpc("increment_page_views");
+}
+
+export async function getProfile(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+// 管理ダッシュボード用。総アクセス数(ログインユーザーのみ)とは別に集計する。
+export async function getAccountCount(supabase: SupabaseClient): Promise<number> {
+  const { count, error } = await supabase
+    .from("profiles")
+    .select("*", { count: "exact", head: true });
+  if (error) throw error;
+  return count ?? 0;
+}
+
+export async function listRatingSummaries(
+  supabase: SupabaseClient,
+  softwareIds: string[]
+): Promise<Map<string, RatingSummary>> {
+  if (softwareIds.length === 0) return new Map();
+  const { data, error } = await supabase
+    .from("rating_summaries")
+    .select("*")
+    .in("software_id", softwareIds);
+  if (error) throw error;
+  return new Map((data ?? []).map((row: RatingSummary) => [row.software_id, row]));
+}
+
+export async function getUserRating(
+  supabase: SupabaseClient,
+  softwareId: string,
+  userId: string
+): Promise<number | null> {
+  const { data, error } = await supabase
+    .from("ratings")
+    .select("rating")
+    .eq("software_id", softwareId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.rating ?? null;
+}
+
+export async function listBookmarkedSoftwareIds(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from("bookmarks")
+    .select("software_id")
+    .eq("user_id", userId);
+  if (error) throw error;
+  return new Set((data ?? []).map((row: { software_id: string }) => row.software_id));
+}
+
+export async function listBookmarkedSoftware(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<Software[]> {
+  const { data, error } = await supabase
+    .from("bookmarks")
+    .select("software(*)")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as unknown as { software: Software }[])
+    .map((row) => row.software)
+    .filter(Boolean);
+}
+
+export async function listComments(
+  supabase: SupabaseClient,
+  softwareId: string
+): Promise<Comment[]> {
+  const { data, error } = await supabase
+    .from("comments")
+    .select("*, profiles(display_name, approved_submission_count)")
+    .eq("software_id", softwareId)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  return (data ?? []) as unknown as Comment[];
 }

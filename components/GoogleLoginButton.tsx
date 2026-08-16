@@ -3,16 +3,25 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export function GoogleLoginButton() {
+export function GoogleLoginButton({
+  redirectPath = "/admin/auth/callback",
+  next,
+}: {
+  redirectPath?: string;
+  next?: string;
+}) {
   const [pending, setPending] = useState(false);
 
   async function handleLogin() {
     setPending(true);
     const supabase = createClient();
+    const callbackUrl = new URL(redirectPath, window.location.origin);
+    if (next) callbackUrl.searchParams.set("next", next);
+
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/admin/auth/callback`,
+        redirectTo: callbackUrl.toString(),
       },
     });
   }

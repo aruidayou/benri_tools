@@ -1,9 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getSoftwareById } from "@/lib/data";
+import {
+  getSoftwareById,
+  getRatingStats,
+  getUserRating,
+  isBookmarked,
+  listComments,
+} from "@/lib/data";
 import { IconThumb } from "@/components/IconThumb";
 import { TagBadge } from "@/components/TagBadge";
+import { StarRating } from "@/components/StarRating";
+import { BookmarkButton } from "@/components/BookmarkButton";
+import { CommentSection } from "@/components/CommentSection";
+import { ADMIN_EMAIL } from "@/lib/constants";
 
 export default async function SoftwareDetailPage({
   params,
@@ -17,6 +27,19 @@ export default async function SoftwareDetailPage({
   if (!software || software.status !== "published") {
     notFound();
   }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const [ratingStats, userRating, bookmarked, comments] = await Promise.all([
+    getRatingStats(supabase, id),
+    user ? getUserRating(supabase, id, user.id) : Promise.resolve(null),
+    user ? isBookmarked(supabase, id, user.id) : Promise.resolve(false),
+    listComments(supabase, id),
+  ]);
+
+  const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -54,6 +77,21 @@ export default async function SoftwareDetailPage({
           {software.description}
         </p>
 
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <StarRating
+            softwareId={id}
+            average={ratingStats.average}
+            count={ratingStats.count}
+            initialUserStars={userRating?.stars ?? null}
+            canRate={!!user}
+          />
+          <BookmarkButton
+            softwareId={id}
+            initialBookmarked={bookmarked}
+            canBookmark={!!user}
+          />
+        </div>
+
         <a
           href={software.download_url}
           target="_blank"
@@ -63,6 +101,13 @@ export default async function SoftwareDetailPage({
           ダウンロードページへ ↗
         </a>
       </div>
+
+      <CommentSection
+        softwareId={id}
+        comments={comments}
+        currentUserId={user?.id ?? null}
+        isAdmin={!!isAdmin}
+      />
     </div>
   );
 }

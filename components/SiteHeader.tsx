@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_NAME } from "@/lib/constants";
+import { UserMenu } from "@/components/UserMenu";
 
 export function SiteHeader() {
   return (
@@ -29,6 +30,7 @@ export function SiteHeader() {
           >
             掲載をリクエスト
           </Link>
+          <UserMenu />
         </nav>
       </div>
     </header>

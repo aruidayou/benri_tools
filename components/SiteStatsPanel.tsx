@@ -1,12 +1,26 @@
 import { ElapsedTimer } from "@/components/ElapsedTimer";
 
-export function SiteStatsPanel({ totalViews }: { totalViews: number }) {
+export function SiteStatsPanel({
+  totalViews,
+  accountCount,
+}: {
+  totalViews: number;
+  accountCount: number;
+}) {
   return (
-    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div className="card-ink rounded-2xl border border-ai/15 bg-ai p-5 text-washi">
-        <p className="text-xs text-washi/70">総アクセス数</p>
+        <p className="text-xs text-washi/70">
+          アクセス数(ログイン済み・管理者除く)
+        </p>
         <p className="font-serif-jp mt-1 text-3xl font-bold tabular-nums">
           {totalViews.toLocaleString("ja-JP")}
+        </p>
+      </div>
+      <div className="card-ink rounded-2xl border border-ai/15 bg-take p-5 text-washi">
+        <p className="text-xs text-washi/70">アカウント数</p>
+        <p className="font-serif-jp mt-1 text-3xl font-bold tabular-nums">
+          {accountCount.toLocaleString("ja-JP")}
         </p>
       </div>
       <div className="card-ink rounded-2xl border border-ai/15 bg-shu p-5 text-washi">

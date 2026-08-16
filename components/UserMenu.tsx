@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOutAction } from "@/app/auth/actions";
+import { ADMIN_EMAIL } from "@/lib/constants";
 
 export async function UserMenu() {
   const supabase = await createClient();
@@ -26,6 +27,7 @@ export async function UserMenu() {
     .maybeSingle();
 
   const name = profile?.display_name || user.email?.split("@")[0] || "ユーザー";
+  const isAdmin = user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   return (
     <details className="relative">
@@ -44,6 +46,14 @@ export async function UserMenu() {
         <Link href="/mypage" className="block px-4 py-2 text-sm hover:bg-ai-pale">
           マイページ
         </Link>
+        {isAdmin && (
+          <Link
+            href="/admin"
+            className="block px-4 py-2 text-sm text-shu hover:bg-shu-pale"
+          >
+            管理画面へ
+          </Link>
+        )}
         <form action={signOutAction}>
           <button
             type="submit"

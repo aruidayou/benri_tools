@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     "便利なフリーソフト・ツールをまとめて紹介。OSやジャンルで探せるソフトウェアカタログ。",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html
       lang="ja"
@@ -28,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-washi text-sumi">
         {children}
+        {modal}
       </body>
     </html>
   );

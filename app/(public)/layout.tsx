@@ -1,7 +1,7 @@
 import { after } from "next/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/get-current-user";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { incrementPageViews } from "@/lib/data";
 import { ADMIN_EMAIL } from "@/lib/constants";
@@ -13,10 +13,7 @@ export default async function PublicLayout({
 }) {
   // アクセス数は「ログイン済み・管理者本人を除くユーザー」のみカウントする。
   // after() の中では cookies() が使えないため、判定は先にここで行っておく。
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   const shouldCountView =
     !!user && user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase();
 

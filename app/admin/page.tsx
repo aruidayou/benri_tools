@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/get-current-user";
 import { ADMIN_EMAIL, SITE_NAME } from "@/lib/constants";
 import { GoogleLoginButton } from "@/components/GoogleLoginButton";
 
@@ -16,10 +16,7 @@ export default async function AdminLoginPage({
   searchParams: Promise<{ error?: string; detail?: string }>;
 }) {
   const { error, detail } = await searchParams;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (user && user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
     redirect("/admin/dashboard");

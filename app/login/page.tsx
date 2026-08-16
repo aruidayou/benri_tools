@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/get-current-user";
 import { SITE_NAME } from "@/lib/constants";
 import { GoogleLoginButton } from "@/components/GoogleLoginButton";
 import { EmailOtpForm } from "@/components/EmailOtpForm";
@@ -12,10 +12,7 @@ export default async function LoginPage({
   const { next, error } = await searchParams;
   const redirectTo = next && next.startsWith("/") ? next : "/";
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (user) {
     redirect(redirectTo);

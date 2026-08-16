@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/get-current-user";
 import {
   getSoftwareById,
   getRatingStats,
@@ -23,15 +24,14 @@ export default async function SoftwareDetailPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
-  const software = await getSoftwareById(supabase, id);
+  const [software, user] = await Promise.all([
+    getSoftwareById(supabase, id),
+    getCurrentUser(),
+  ]);
 
   if (!software || software.status !== "published") {
     notFound();
   }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
   const [ratingStats, userRating, bookmarked, comments] = await Promise.all([
     getRatingStats(supabase, id),

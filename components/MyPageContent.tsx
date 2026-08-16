@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/get-current-user";
 import {
   getProfile,
   listUserBookmarks,
@@ -26,14 +27,13 @@ const SUBMISSION_STATUS_STYLE: Record<string, string> = {
 
 // /mypage(通常ページ)と @modal によるポップアップ表示の両方から使う共通コンテンツ。
 export async function MyPageContent() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
 
   if (!user) {
     redirect("/login?next=/mypage");
   }
+
+  const supabase = await createClient();
 
   const [profile, bookmarks, ratings, submissions] = await Promise.all([
     getProfile(supabase, user.id),

@@ -64,26 +64,20 @@ Supabase ダッシュボード → **SQL Editor** で以下を順番に実行し
 
 ## 5. 一般ユーザー向けログイン(Google + メール)を設定
 
-サイト訪問者は `/login` から Google またはメール(6桁コード)でログインできます。管理者ログインとは別の
-コールバック(`/auth/callback`)を使いますが、Google OAuth クライアント自体は 4-1 で作ったものを
-そのまま使い回せます(Supabase側のcallback URLは共通のため、Google Cloud側の追加設定は不要です)。
+サイト訪問者は `/login` から Google またはメール(マジックリンク)でログインできます。管理者ログイン
+とは別のコールバック(`/auth/callback`)を使いますが、Google OAuth クライアント自体は 4-1 で作った
+ものをそのまま使い回せます(Supabase側のcallback URLは共通のため、Google Cloud側の追加設定は不要です)。
+
+メールログインは、Supabase既定の「Magic Link」メール(本文中のリンクをクリックしてログイン)を
+そのまま使う方式にしています。2026年6月以降、無料プランの新規プロジェクトはメールテンプレートを
+編集できなくなった([Supabaseの変更履歴](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier))
+ため、6桁コード入力方式ではなくこの方式を採用しています。**追加のテンプレート設定は不要です。**
 
 ### 5-1. リダイレクトURLを追加
 
 1. Supabase ダッシュボード → **Authentication → URL Configuration**
 2. **Redirect URLs** に `http://localhost:3000/auth/callback` を追加(4-3 で追加した
    `/admin/auth/callback` はそのまま残しておいてください)
-
-### 5-2. メールのOTPコード(6桁の数字)を送るようテンプレートを編集
-
-Supabase の「Magic Link」メールテンプレートは既定ではリンクのみで、6桁コード(`{{ .Token }}`)が
-含まれていません。このアプリはコード入力方式なので、テンプレートに追加が必要です。
-
-1. Supabase ダッシュボード → **Authentication → Email Templates → Magic Link**
-2. 本文(HTML)のどこかに `{{ .Token }}` を追加(例: `<p>認証コード: {{ .Token }}</p>` を1行追加)
-3. 保存
-
-これでメールアドレスを入力すると、6桁コードが記載されたメールが届くようになります。
 
 ## 6. 依存パッケージのインストールと起動
 

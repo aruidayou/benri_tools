@@ -27,7 +27,7 @@ export function SoftwareForm({ software }: { software?: Software }) {
     setCompressError(null);
     setCompressing(true);
     try {
-      const dataUrl = await compressImageToDataUrl(file, { maxSize: 256 });
+      const dataUrl = await compressImageToDataUrl(file);
       setIconData(dataUrl);
       setIconPreview(dataUrl);
       setIconUrlValue(""); // ファイル指定を優先し、URL欄はクリアする
@@ -177,7 +177,7 @@ export function SoftwareForm({ software }: { software?: Software }) {
               className="mt-2 w-full rounded-lg border border-ai/20 bg-washi px-3 py-2 text-sm outline-none transition-colors focus:border-shu"
             />
             <p className="mt-1 text-xs text-sumi-soft/70">
-              選択した画像は256pxまで縮小してそのまま保存します(外部ストレージ不要)。
+              選択した画像は192pxまで縮小・軽量圧縮してそのまま保存します(外部ストレージ不要)。
             </p>
           </div>
         </div>

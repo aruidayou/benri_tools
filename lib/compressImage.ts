@@ -1,9 +1,9 @@
 // ブラウザ側で画像を縮小してから base64 (data URL) に変換する。
 // Supabase Storage を使わず、icon_url カラムに直接 data URL を保存する運用のため、
-// アイコンサイズを小さく抑える目的で使用する。
+// ページ読み込みが重くならないようアイコンのバイト数を小さく抑える目的で使用する。
 export async function compressImageToDataUrl(
   file: File,
-  { maxSize = 256, quality = 0.85 }: { maxSize?: number; quality?: number } = {}
+  { maxSize = 192, quality = 0.82 }: { maxSize?: number; quality?: number } = {}
 ): Promise<string> {
   const bitmap = await createImageBitmap(file);
 
@@ -21,8 +21,7 @@ export async function compressImageToDataUrl(
   }
   ctx.drawImage(bitmap, 0, 0, width, height);
 
-  // 透過を保持したいアイコン画像が多いため PNG を既定にする(リサイズだけでも
-  // ピクセル数が減るぶん十分に軽くなる)。JPEGでの高圧縮が必要な場合は
-  // quality を利用する呼び出し側で mime を切り替えてもよい。
-  return canvas.toDataURL("image/png", quality);
+  // WebPは透過(アルファチャンネル)を保ったまま非可逆圧縮できるため、
+  // 同じ見た目でもPNGよりかなり軽くなる。主要ブラウザは全てエンコードに対応。
+  return canvas.toDataURL("image/webp", quality);
 }

@@ -45,9 +45,9 @@ export function StarRating({
             onMouseEnter={() => canRate && setHover(n)}
             onClick={() => handleRate(n)}
             aria-label={`${n}つ星`}
-            className={
+            className={`flex h-9 w-9 items-center justify-center sm:h-auto sm:w-auto ${
               canRate ? "cursor-pointer" : "cursor-default opacity-80"
-            }
+            }`}
           >
             <span className={n <= displayValue ? "text-kin" : "text-ai/20"}>
               ★

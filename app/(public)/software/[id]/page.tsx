@@ -12,6 +12,7 @@ import { IconThumb } from "@/components/IconThumb";
 import { TagBadge } from "@/components/TagBadge";
 import { StarRating } from "@/components/StarRating";
 import { BookmarkButton } from "@/components/BookmarkButton";
+import { ShareButton } from "@/components/ShareButton";
 import { CommentSection } from "@/components/CommentSection";
 import { ADMIN_EMAIL } from "@/lib/constants";
 
@@ -90,6 +91,7 @@ export default async function SoftwareDetailPage({
             initialBookmarked={bookmarked}
             canBookmark={!!user}
           />
+          <ShareButton title={software.name} />
         </div>
 
         <a
